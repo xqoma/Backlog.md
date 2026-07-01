@@ -190,8 +190,8 @@ function getInitialViewRange(parsedTasks: ParsedTask[], granularity: Granularity
 		now.setHours(0, 0, 0, 0);
 		return { start: new Date(now.getTime() - expand), end: new Date(now.getTime() + expand) };
 	}
-	const minStart = new Date(Math.min(...parsedTasks.map((t) => t.start.getTime())));
-	const maxEnd = new Date(Math.max(...parsedTasks.map((t) => t.end.getTime())));
+	const minStart = new Date(Math.min(...parsedTasks.flatMap((t) => t.plannedStart ? [t.start.getTime(), t.plannedStart.getTime()] : [t.start.getTime()])));
+	const maxEnd = new Date(Math.max(...parsedTasks.flatMap((t) => t.plannedEnd ? [t.end.getTime(), t.plannedEnd.getTime()] : [t.end.getTime()])));
 	return { start: new Date(minStart.getTime() - expand), end: new Date(maxEnd.getTime() + expand) };
 }
 
@@ -994,9 +994,9 @@ export default function GanttView({ tasks, onEditTask }: GanttViewProps) {
 										// Resolve arrow end point (to task's start side)
 										let endX: number;
 										if (toTask.plannedStart && toTask.start.getTime() < toTask.plannedStart.getTime()) {
-											endX = toPos.x;
+											endX = getTimelineX(toTask.plannedStart, columns, granularity);
 										} else {
-											endX = toTask.plannedStart ? getTimelineX(toTask.plannedStart, columns, granularity) : toPos.x;
+											endX = toPos.x;
 										}
 
 										const startY = fromPos.y + ROW_HEIGHT / 2;
